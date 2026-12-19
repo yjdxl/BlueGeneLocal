@@ -152,11 +152,16 @@ fun BankDetailScreen(
         }
     }
 
-    if (showExamSetup && b != null) {
-        ExamSetupDialog(total = b.questionCount, onDismiss = { showExamSetup = false }, onStart = { count, order, limit ->
-            showExamSetup = false
-            onQuiz("quiz/$bankKey/exam/all/$count/$order/$limit")
-        })
+    if (b != null) {
+        ExamSetupDialog(
+            show = showExamSetup,
+            total = b.questionCount,
+            onDismiss = { showExamSetup = false },
+            onStart = { count, order, limit ->
+                showExamSetup = false
+                onQuiz("quiz/$bankKey/exam/all/$count/$order/$limit")
+            },
+        )
     }
 
     WindowDialog(
@@ -177,7 +182,7 @@ fun BankDetailScreen(
 }
 
 @Composable
-private fun ExamSetupDialog(total: Int, onDismiss: () -> Unit, onStart: (Int, String, Int) -> Unit) {
+private fun ExamSetupDialog(show: Boolean, total: Int, onDismiss: () -> Unit, onStart: (Int, String, Int) -> Unit) {
     val countOptions = listOf(20, 50, 100, -1).filter { it == -1 || it < total }.plus(-1).distinct()
     var count by remember { mutableStateOf(countOptions.first()) }
     var order by remember { mutableStateOf("random") }
@@ -185,7 +190,7 @@ private fun ExamSetupDialog(total: Int, onDismiss: () -> Unit, onStart: (Int, St
     var minutes by remember { mutableStateOf("30") }
 
     WindowDialog(
-        show = true,
+        show = show,
         title = "模拟考试组卷",
         onDismissRequest = onDismiss,
     ) {

@@ -25,8 +25,8 @@ android {
         applicationId = "com.zhangtian1e.bluegenelocal"
         minSdk = 31
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -59,17 +59,20 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        // miuix-nav 与 KernelSU 管理器一样以 JVM 21 构建。
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
     // Miuix（HyperOS 风格 UI + 液态玻璃组件）
     implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc06")
+    implementation("top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc06")
     implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc06")
 
     implementation(platform(libs.androidx.compose.bom))
@@ -85,7 +88,6 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
-    implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.datastore.preferences)

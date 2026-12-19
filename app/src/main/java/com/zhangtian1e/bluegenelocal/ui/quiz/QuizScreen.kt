@@ -1,10 +1,19 @@
 package com.zhangtian1e.bluegenelocal.ui.quiz
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +46,8 @@ import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
+import top.yukonga.miuix.kmp.utils.springAnimateToPage
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import top.yukonga.miuix.kmp.window.WindowDialog
 
@@ -78,6 +89,10 @@ fun QuizScreen(vm: QuizViewModel, onExit: () -> Unit) {
 
     val questions = state.questions
     val pager = rememberPagerState(initialPage = state.index, pageCount = { questions.size })
+    val pagerFling = PagerDefaults.flingBehavior(
+        state = pager,
+        snapAnimationSpec = PagerNavigationSpringSpec,
+    )
     val page = pager.currentPage.coerceIn(0, questions.lastIndex)
     val q = questions[page]
     val recite = vm.mode == "recite"
@@ -133,7 +148,13 @@ fun QuizScreen(vm: QuizViewModel, onExit: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { p ->
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                beyondViewportPageCount = 1,
+                overscrollEffect = null,
+                flingBehavior = pagerFling,
+            ) { p ->
                 val question = questions[p]
                 val judgedPage = question.qid in state.judged || recite
                 val selected = state.selected[question.qid].orEmpty()
@@ -158,9 +179,21 @@ fun QuizScreen(vm: QuizViewModel, onExit: () -> Unit) {
                         )
                     }
 
-                    if (judgedPage) {
-                        Spacer(Modifier.height(8.dp))
-                        AnswerCard(question, selected)
+                    AnimatedVisibility(
+                        visible = judgedPage,
+                        enter = fadeIn(tween(180)) + expandVertically(
+                            animationSpec = tween(280, easing = FastOutSlowInEasing),
+                            expandFrom = Alignment.Top,
+                        ),
+                        exit = fadeOut(tween(150)) + shrinkVertically(
+                            animationSpec = tween(220, easing = FastOutSlowInEasing),
+                            shrinkTowards = Alignment.Top,
+                        ),
+                    ) {
+                        Column {
+                            Spacer(Modifier.height(8.dp))
+                            AnswerCard(question, selected)
+                        }
                     }
                     Spacer(Modifier.height(24.dp))
                 }
@@ -173,7 +206,7 @@ fun QuizScreen(vm: QuizViewModel, onExit: () -> Unit) {
             ) {
                 TextButton(
                     "上一题",
-                    onClick = { scope.launch { pager.animateScrollToPage(page - 1) } },
+                    onClick = { scope.launch { pager.springAnimateToPage(page - 1) } },
                     enabled = page > 0,
                 )
                 if (q.type == QuestionType.MULTIPLE && q.qid !in state.judged && !recite && vm.mode == "practice") {
@@ -194,7 +227,7 @@ fun QuizScreen(vm: QuizViewModel, onExit: () -> Unit) {
                 }
                 TextButton(
                     "下一题",
-                    onClick = { scope.launch { pager.animateScrollToPage(page + 1) } },
+                    onClick = { scope.launch { pager.springAnimateToPage(page + 1) } },
                     enabled = page < questions.lastIndex,
                 )
             }
@@ -214,7 +247,7 @@ fun QuizScreen(vm: QuizViewModel, onExit: () -> Unit) {
                 statusOf = { vm.sheetStatus(it) },
                 onJump = { index ->
                     showSheet = false
-                    scope.launch { pager.animateScrollToPage(index) }
+                    scope.launch { pager.springAnimateToPage(index) }
                 },
             )
             if (exam) {
@@ -261,17 +294,28 @@ private fun OptionCard(
 ) {
     val cs = MiuixTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f
-    val bg = when {
+    val targetBg = when {
         judged && isCorrect -> cs.primaryContainer
         judged && selected && !isCorrect -> if (isDark) cs.errorContainer else LightErrorContainer
         selected -> cs.secondaryContainer
         else -> cs.surfaceContainer
     }
-    val fg = when {
+    val targetFg = when {
         judged && isCorrect -> cs.onPrimaryContainer
         judged && selected && !isCorrect -> if (isDark) cs.onErrorContainer else LightOnErrorContainer
         else -> cs.onSurfaceContainer
     }
+    // KernelSU 的交互反馈节奏：280ms、先快后慢，答案颜色不再生硬跳变。
+    val bg by animateColorAsState(
+        targetValue = targetBg,
+        animationSpec = tween(280, easing = FastOutSlowInEasing),
+        label = "optionBackground",
+    )
+    val fg by animateColorAsState(
+        targetValue = targetFg,
+        animationSpec = tween(280, easing = FastOutSlowInEasing),
+        label = "optionContent",
+    )
 
     Card(
         onClick = onClick,

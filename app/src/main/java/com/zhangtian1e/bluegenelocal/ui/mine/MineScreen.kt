@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zhangtian1e.bluegenelocal.BuildConfig
 import com.zhangtian1e.bluegenelocal.data.local.SettingsStore
 import com.zhangtian1e.bluegenelocal.data.repo.BankRepository
 import kotlinx.coroutines.launch
@@ -167,7 +168,7 @@ fun MineScreen(repo: BankRepository, settings: SettingsStore) {
             item { HorizontalDivider(); SmallTitle(text = "关于") }
             item {
                 Text(
-                    "BlueGeneLocal 1.0\n开源免费的本地刷题应用 · 完全离线 · 支持自定义题库 ZIP 导入\n支持纯文字单选题与多选题 · Miuix 界面",
+                    "BlueGeneLocal ${BuildConfig.VERSION_NAME}\n开源免费的本地刷题应用 · 完全离线 · 支持自定义题库 ZIP 导入\n支持纯文字单选题与多选题 · Miuix 界面",
                     style = MiuixTheme.textStyles.footnote1,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )

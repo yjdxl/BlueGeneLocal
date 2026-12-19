@@ -8,21 +8,29 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AssignmentLate
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.zhangtian1e.bluegenelocal.data.local.SettingsStore
 import com.zhangtian1e.bluegenelocal.data.repo.BankRepository
 import com.zhangtian1e.bluegenelocal.ui.banks.BankListScreen
@@ -31,6 +39,7 @@ import com.zhangtian1e.bluegenelocal.ui.component.FloatingBottomBarItem
 import com.zhangtian1e.bluegenelocal.ui.fav.FavScreen
 import com.zhangtian1e.bluegenelocal.ui.mine.MineScreen
 import com.zhangtian1e.bluegenelocal.ui.wrong.WrongScreen
+import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -39,11 +48,12 @@ import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
+import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
 /**
- * 主界面：4 个 Tab + KernelSU 管理器同款 FloatingBottomBar（iOS 液态玻璃导航）。
- * 背景由 layerBackdrop 采样（不包含导航栏自身），导航栏悬浮于内容之上。
- * 不支持 RuntimeShader 的设备回退为 GlassNavigationBar 平面样式。
+ * 主界面：4 个可滑动 Tab + KernelSU 管理器同款 FloatingBottomBar。
+ * 页面切换、手动滑动和“返回首个 Tab”统一使用 Miuix 弹簧曲线。
  */
 @Composable
 fun HomeScreen(
@@ -53,6 +63,7 @@ fun HomeScreen(
     onQuiz: (String) -> Unit,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
     val backdrop = rememberLayerBackdrop()
     val items = remember {
         listOf(
@@ -62,16 +73,41 @@ fun HomeScreen(
             GlassNavigationItem(Icons.Default.Person, "我的"),
         )
     }
+    val pager = rememberPagerState(initialPage = tab, pageCount = { items.size })
+
+    fun selectTab(index: Int) {
+        if (index !in items.indices) return
+        if (tab != index) tab = index
+        scope.launch { pager.springAnimateToPage(index) }
+    }
+
+    // 手势滑动与底部导航共用选中状态；连续点击时由 Pager 的动画互斥机制接管。
+    LaunchedEffect(pager.currentPage) {
+        if (tab != pager.currentPage) tab = pager.currentPage
+    }
+
+    // KernelSU：不在首个主 Tab 时，系统返回先带动画回到首页，而不是直接退出应用。
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = tab != 0,
+        onBackCompleted = { selectTab(0) },
+    )
 
     Box(Modifier.fillMaxSize()) {
-        // 背景采样层：不透明背景 + 页面内容，不含玻璃导航栏，避免自采样
-        Box(
-            Modifier
+        HorizontalPager(
+            state = pager,
+            modifier = Modifier
                 .matchParentSize()
                 .layerBackdrop(backdrop)
                 .background(MiuixTheme.colorScheme.background),
-        ) {
-            when (tab) {
+            beyondViewportPageCount = items.size - 1,
+            overscrollEffect = null,
+            flingBehavior = PagerDefaults.flingBehavior(
+                state = pager,
+                snapAnimationSpec = PagerNavigationSpringSpec,
+            ),
+        ) { page ->
+            when (page) {
                 0 -> BankListScreen(repo, onOpenBank)
                 1 -> WrongScreen(repo, onQuiz)
                 2 -> FavScreen(repo, onQuiz)
@@ -87,7 +123,7 @@ fun HomeScreen(
                     .align(Alignment.BottomCenter)
                     .padding(start = 28.dp, end = 28.dp, bottom = bottomPadding),
                 selectedIndex = tab,
-                onSelected = { tab = it },
+                onSelected = ::selectTab,
                 backdrop = backdrop,
                 tabsCount = items.size,
                 isBlurEnabled = true,
@@ -98,7 +134,6 @@ fun HomeScreen(
                         onClick = { activateTab(index) },
                         modifier = Modifier.defaultMinSize(minWidth = 64.dp),
                     ) {
-                        // 图标与文字颜色取自 LocalContentColor，透镜内的副本会自动变为主题色
                         Icon(imageVector = item.icon, contentDescription = item.label)
                         Text(
                             text = item.label ?: "",
@@ -114,7 +149,7 @@ fun HomeScreen(
             GlassNavigationBar(
                 items = items,
                 selectedIndex = tab,
-                onSelect = { tab = it },
+                onSelect = ::selectTab,
                 backdrop = null,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
