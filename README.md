@@ -31,7 +31,7 @@
 题库 ZIP 只需两个文件（根目录）：`manifest.json`（题库信息）+ `questions.json`（题目数组）。
 
 - 完整制作规范：见 [docs/题库ZIP规范.md](docs/题库ZIP规范.md)，或 Release 附件《题库 ZIP 制作规范》（App 内"我的 → 分享题库 ZIP 制作规范"也可直接分享给他人）
-- 示例包：Release 附件 `BlueGeneLocal_示例题库.zip`（2 单选 + 2 多选），可导入体验、可解压仿写
+- 示例包：Release 附件 `BlueGeneLocal_sample_bank.zip`（2 单选 + 2 多选），可导入体验、可解压仿写
 - 生成脚本：[docs/make_sample_zip.py](docs/make_sample_zip.py)
 
 ## 界面说明
