@@ -60,6 +60,18 @@ class QuizViewModel(app: Application, handle: SavedStateHandle) : AndroidViewMod
             }
             if (order == "random") questions = questions.shuffled()
             if (count > 0) questions = questions.take(count)
+
+            // 作答记录本来就一直保存在 Room 中；重新进入练习页时必须同步恢复，
+            // 否则答题卡会回到“未答”，旧题也无法看到当时的选项与判分结果。
+            val savedAnswers = if (mode == "practice") {
+                repo.latestAnswers(bankKey, recordMode())
+            } else emptyMap()
+            val restoredSelected = questions.mapNotNull { q ->
+                savedAnswers[q.qid]?.let { q.qid to it.selected }
+            }.toMap()
+            val restoredResults = questions.mapNotNull { q ->
+                savedAnswers[q.qid]?.let { q.qid to it.isCorrect }
+            }.toMap()
             val startIndex = if (mode == "practice" && source == "all" && order == "seq" && bank != null) {
                 (bank.lastIndex + 1).coerceIn(0, (questions.size - 1).coerceAtLeast(0))
             } else 0
@@ -68,6 +80,9 @@ class QuizViewModel(app: Application, handle: SavedStateHandle) : AndroidViewMod
                 bankName = bank?.name.orEmpty(),
                 questions = questions,
                 index = startIndex,
+                selected = restoredSelected,
+                judged = restoredResults.keys,
+                results = restoredResults,
                 favorites = favs,
                 remainingSec = if (mode == "exam" && limitMinutes > 0) limitMinutes * 60 else -1,
             )

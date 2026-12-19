@@ -50,6 +50,9 @@ interface RecordDao {
     @Query("SELECT * FROM answer_records")
     suspend fun all(): List<AnswerRecordEntity>
 
+    @Query("SELECT * FROM answer_records WHERE bankKey = :key AND mode = :mode ORDER BY ts DESC, id DESC")
+    suspend fun byBankAndModeDesc(key: String, mode: String): List<AnswerRecordEntity>
+
     @Query("SELECT COUNT(DISTINCT qid) FROM answer_records WHERE bankKey = :key")
     suspend fun answeredCount(key: String): Int
 

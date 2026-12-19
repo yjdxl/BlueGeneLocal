@@ -21,6 +21,10 @@ data class BackupWrong(val bankKey: String, val qid: String, val wrongCount: Int
                        val correctStreak: Int, val resolved: Boolean, val lastTs: Long)
 @Serializable
 data class BackupMark(val bankKey: String, val qid: String, val ts: Long)
+
+/** 某题最近一次已保存的作答，用于重新进入练习页时恢复界面。 */
+data class SavedAnswer(val selected: List<String>, val isCorrect: Boolean)
+
 @Serializable
 data class BackupData(
     val app: String = "BlueGeneLocal",
@@ -161,6 +165,20 @@ class BankRepository(private val context: Context) {
     }
 
     suspend fun saveLastIndex(bankKey: String, index: Int) = db.bankDao().updateLastIndex(bankKey, index)
+
+    /** 每题只取同一练习类型下最新一条记录，避免历史作答覆盖后来的答案。 */
+    suspend fun latestAnswers(bankKey: String, mode: String): Map<String, SavedAnswer> =
+        withContext(Dispatchers.IO) {
+            db.recordDao().byBankAndModeDesc(bankKey, mode)
+                .groupBy { it.qid }
+                .mapValues { (_, records) ->
+                    val latest = records.first()
+                    SavedAnswer(
+                        selected = json.decodeFromString(latest.userAnswerJson),
+                        isCorrect = latest.isCorrect,
+                    )
+                }
+        }
 
     suspend fun answeredCount(bankKey: String): Int = db.recordDao().answeredCount(bankKey)
 
