@@ -39,6 +39,9 @@ android {
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")
             }
+            // 同时启用 v1(JAR) 与 v2 签名：仅 v2 时部分工具（如 MT 管理器）提示"签名校验不通过"
+            enableV1Signing = true
+            enableV2Signing = true
         }
     }
 
