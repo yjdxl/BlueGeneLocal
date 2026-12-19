@@ -1,0 +1,61 @@
+[
+  {
+    "id": "demo-001",
+    "type": "SINGLE",
+    "stem": "质能方程 $E = mc^2$ 中，$c$ 表示（ ）",
+    "options": [
+      "光速",
+      "声速",
+      "普朗克常数",
+      "重力加速度"
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": "$E = mc^2$ 为爱因斯坦质能方程，$c$ 为真空中的<b>光速</b>，约 $3 \\times 10^8 \\, m/s$。"
+  },
+  {
+    "id": "demo-002",
+    "type": "SINGLE",
+    "stem": "下图为本题演示引用的题库内图片（images/demo.png）：<br><img src=\"images/demo.png\"><br>题干中包含图片时，应选择（ ）",
+    "options": [
+      "图片放在 ZIP 的 images/ 目录并用相对路径引用",
+      "图片必须联网加载",
+      "图片只能使用 Base64",
+      "不支持图片"
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": "题库 ZIP 内的图片统一放在 <b>images/</b> 目录，题干/选项/解析中用 <code>&lt;img src=\"images/文件名\"&gt;</code> 引用，完全离线加载。"
+  },
+  {
+    "id": "demo-003",
+    "type": "MULTIPLE",
+    "stem": "下列等式正确的有（ ）",
+    "options": [
+      "$\\frac{d}{dx}x^2 = 2x$",
+      "$\\int_0^1 x\\,dx = \\frac{1}{2}$",
+      "$1 + 1 = 3$",
+      "$\\sqrt{4} = \\pm 2$（算术平方根语境）"
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "analysis": "C 显然错误；D 中算术平方根 $\\sqrt{4}=2$，不含负值。"
+  },
+  {
+    "id": "demo-004",
+    "type": "JUDGE",
+    "stem": "BlueGeneLocal 的题库 ZIP 必须包含 manifest.json 与 questions.json 两个文件。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      "true"
+    ],
+    "analysis": "缺少任一文件都会在导入时提示错误。"
+  }
+]

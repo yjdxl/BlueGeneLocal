@@ -1,0 +1,7 @@
+{
+  "id": "demo-zip",
+  "name": "功能演示题库（ZIP导入）",
+  "version": 1,
+  "description": "演示 ZIP 导入、LaTeX 公式与图片渲染的示例题库",
+  "author": "BlueGeneLocal"
+}

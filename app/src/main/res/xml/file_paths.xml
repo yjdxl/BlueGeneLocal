@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 分享题库制作规范等临时文件 -->
+    <cache-path name="shared" path="shared/" />
+</paths>
