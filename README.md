@@ -5,7 +5,12 @@
 
 ## 下载安装
 
-1. 前往 **[Releases](../../releases/latest)** 下载最新版 `BlueGeneLocal_vx.x.x.apk`。
+1. 前往 **[Releases](../../releases/latest)** 按设备架构下载对应安装包：
+   - `BlueGeneLocal_vx.x.x_arm64-v8a.apk`：64 位 ARM，绝大多数现代手机（推荐）
+   - `BlueGeneLocal_vx.x.x_armeabi-v7a.apk`：32 位 ARM，较老的 32 位手机
+   - `BlueGeneLocal_vx.x.x_x86_64.apk`：64 位 x86，模拟器 / Intel、AMD 设备
+   - `BlueGeneLocal_vx.x.x_x86.apk`：32 位 x86，32 位模拟器
+   - `BlueGeneLocal_vx.x.x_universal.apk`：包含全部四种架构，不确定该选哪个时使用（体积略大）
 2. 手机要求 **Android 12（API 31）及以上**；按提示允许"安装未知来源应用"。
 3. 首次启动自动内置 **20 道马原示例题**，开箱即刷。
 4. 后续版本签名一致，可**直接覆盖安装**升级，数据保留。
@@ -38,6 +43,7 @@
 
 - 全界面 Miuix 组件，固定使用高对比度**深色主题**（不跟随系统，也不可切换）
 - 底部 4 Tab（题库/错题本/收藏/我的）为**液态玻璃导航**：背景采样 + 边缘折射，选中项是液态透镜，**按住可拖动切换**，带速度形变与回弹（移植自 KernelSU 管理器的 `FloatingBottomBar`）
+- 四个一级页面**禁止左右滑动切换**，只能通过底部 Tab 栏跳转，或在非首页 Tab 使用系统返回回到题库
 - Android 13+ 启用完整玻璃渲染，低版本自动回退为平面导航样式
 
 ## 从源码构建
@@ -51,7 +57,7 @@ $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 .\gradlew.bat :app:assembleRelease   # Release 包
 ```
 
-产物：`app/build/outputs/apk/{debug,release}/`
+产物：`app/build/outputs/apk/{debug,release}/`。Release 按 ABI 分包，输出 `app-armeabi-v7a-release.apk`、`app-arm64-v8a-release.apk`、`app-x86-release.apk`、`app-x86_64-release.apk` 和 `app-universal-release.apk`。
 
 - Release 签名：在本项目 `signing/` 放置你自己的 `bluegenelocal-release.jks` 与 `keystore.properties`（该目录已 gitignore，**不会也不应提交密钥**）；未配置时请先自行生成签名
 - 当前 Release **关闭 R8**（混淆曾引起运行时闪退，待补齐 keep 规则）

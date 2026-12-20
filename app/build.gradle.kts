@@ -25,8 +25,8 @@ android {
         applicationId = "com.zhangtian1e.bluegenelocal"
         minSdk = 31
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.0.7"
+        versionCode = 11
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -42,6 +42,16 @@ android {
             // 同时启用 v1(JAR) 与 v2 签名：仅 v2 时部分工具（如 MT 管理器）提示"签名校验不通过"
             enableV1Signing = true
             enableV2Signing = true
+        }
+    }
+
+    // 按 CPU 架构分包：32/64 位 ARM、32/64 位 x86 各出一个 APK，另加包含全部架构的 universal 包。
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
         }
     }
 
