@@ -22,11 +22,13 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun slashDao(): SlashDao
 
     companion object {
+        const val NAME = "bluegene_local.db"
+
         @Volatile private var instance: AppDatabase? = null
 
         fun get(context: Context): AppDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(
-                context.applicationContext, AppDatabase::class.java, "bluegene_local.db"
+                context.applicationContext, AppDatabase::class.java, NAME
             ).build().also { instance = it }
         }
     }

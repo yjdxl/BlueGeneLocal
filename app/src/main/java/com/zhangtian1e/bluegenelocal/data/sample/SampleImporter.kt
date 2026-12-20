@@ -7,12 +7,19 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-/** 首次启动写入内置示例题库；版本号提升时覆盖更新内置题库并重置其刷题位置 */
+/**
+ * 冷启动时处理内置示例题库：
+ * - 题库仍存在且内置版本有更新：覆盖更新（保持原有行为）；
+ * - 题库不存在：仅首次安装（[ensure] 的 freshInstall = true）时写入；
+ *   用户主动删除示例题库后，后续冷启动不再自动补回；
+ * - 题库已是最新版本：不做任何处理。
+ */
 object SampleImporter {
-    suspend fun ensure(db: AppDatabase) = withContext(Dispatchers.IO) {
+    suspend fun ensure(db: AppDatabase, freshInstall: Boolean = false) = withContext(Dispatchers.IO) {
         val m = SampleBank.manifest
         val existing = db.bankDao().byKey(m.id)
         if (existing != null && existing.version >= m.version) return@withContext
+        if (existing == null && !freshInstall) return@withContext
         val json = Json { ignoreUnknownKeys = true }
         db.bankDao().upsert(BankEntity(
             bankKey = m.id, name = m.name, description = m.description, version = m.version,

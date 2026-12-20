@@ -19,7 +19,6 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -291,7 +290,7 @@ class OptionShuffleTest {
     }
 
     @Test
-    fun coldStartTaskIsProcessScopedAndEnsuresSampleBank() = runBlocking {
+    fun coldStartTaskIsProcessScoped() = runBlocking {
         val first = AppStartup.ensureStarted(app)
         val second = AppStartup.ensureStarted(app)
         assertSame("同一进程内冷启动任务只应创建一次", first, second)
@@ -299,6 +298,5 @@ class OptionShuffleTest {
         // 再次等待应直接复用已完成任务
         AppStartup.await(app)
         assertSame(first, AppStartup.ensureStarted(app))
-        assertNotNull("冷启动任务应同时确保内置示例题库存在", repo.bank("demo-mayuan"))
     }
 }
