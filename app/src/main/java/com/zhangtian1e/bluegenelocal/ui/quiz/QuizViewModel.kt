@@ -61,9 +61,10 @@ class QuizViewModel(app: Application, handle: SavedStateHandle) : AndroidViewMod
             if (order == "random") questions = questions.shuffled()
             if (count > 0) questions = questions.take(count)
 
-            // 作答记录本来就一直保存在 Room 中；重新进入练习页时必须同步恢复，
-            // 否则答题卡会回到“未答”，旧题也无法看到当时的选项与判分结果。
-            val savedAnswers = if (mode == "practice") {
+            // 普通练习与收藏练习恢复最新作答，保留答题卡和判分状态。
+            // 错题重练则每次开始新一轮：历史答错记录只用于错题统计，不能恢复为
+            // 本轮的已判题状态，否则答错退出后再次进入会被锁定，无法重新作答。
+            val savedAnswers = if (mode == "practice" && source != "wrong") {
                 repo.latestAnswers(bankKey, recordMode())
             } else emptyMap()
             val restoredSelected = questions.mapNotNull { q ->

@@ -36,8 +36,8 @@ class PracticeRestoreTest {
         return key to repo
     }
 
-    private fun viewModel(key: String, mode: String) = QuizViewModel(app, SavedStateHandle(mapOf(
-        "bankKey" to key, "mode" to mode, "source" to "all",
+    private fun viewModel(key: String, mode: String, source: String = "all") = QuizViewModel(app, SavedStateHandle(mapOf(
+        "bankKey" to key, "mode" to mode, "source" to source,
         "count" to "-1", "order" to "seq", "limit" to "0",
     )))
 
@@ -59,6 +59,28 @@ class PracticeRestoreTest {
         assertEquals(2, vm.sheetStatus(vm.state.questions[0]))
         assertEquals(3, vm.sheetStatus(vm.state.questions[1]))
         assertEquals(0, vm.sheetStatus(vm.state.questions[2]))
+        repo.deleteBank(key)
+    }
+
+    @Test
+    fun wrongPracticeStartsFreshAfterExitingWrongAnswer() = runBlocking {
+        val (key, repo) = prepareBank()
+        repo.recordAnswer(key, "q1", "wrong", false, listOf("A"))
+
+        val vm = viewModel(key, "practice", "wrong")
+        withTimeout(5000) { while (vm.state.loading) delay(25) }
+
+        assertEquals(1, vm.state.questions.size)
+        assertTrue(vm.state.selected.isEmpty())
+        assertTrue(vm.state.judged.isEmpty())
+        assertTrue(vm.state.results.isEmpty())
+        assertEquals(0, vm.sheetStatus(vm.state.questions[0]))
+
+        // 再次进入后必须能重新选择并判题，而不是沿用上一轮的错误答案。
+        vm.selectOption("A")
+        assertEquals(listOf("A"), vm.state.selected["q1"])
+        assertTrue("q1" in vm.state.judged)
+        assertEquals(false, vm.state.results["q1"])
         repo.deleteBank(key)
     }
 
