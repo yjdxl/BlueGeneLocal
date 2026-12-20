@@ -51,8 +51,8 @@ import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
 /**
- * 主界面：4 个可滑动 Tab + KernelSU 管理器同款 FloatingBottomBar。
- * 页面切换、手动滑动和“返回首个 Tab”统一使用 Miuix 弹簧曲线。
+ * 主界面：4 个一级页面 + KernelSU 管理器同款 FloatingBottomBar。
+ * 一级页面禁用左右滑动，只能通过底部 Tab 栏切换；切换与“返回首个 Tab”统一使用 Miuix 弹簧曲线。
  */
 @Composable
 fun HomeScreen(
@@ -80,7 +80,7 @@ fun HomeScreen(
     }
 
     // 点击跨多个 Tab 时，currentPage 会依次经过中间页；若同步给底部导航，
-    // 玻璃球会被反复改目标并出现抽搐。只在 Pager 稳定后回写手势滑动结果。
+    // 玻璃球会被反复改目标并出现抽搐。只在 Pager 稳定后回写切换结果。
     LaunchedEffect(pager.settledPage) {
         if (tab != pager.settledPage) tab = pager.settledPage
     }
@@ -100,6 +100,8 @@ fun HomeScreen(
                 .layerBackdrop(backdrop)
                 .background(MiuixTheme.colorScheme.background),
             beyondViewportPageCount = items.size - 1,
+            // 一级页面禁止左右滑动切换，只允许底部 Tab 栏（点击/拖动）和系统返回触发切换。
+            userScrollEnabled = false,
             overscrollEffect = null,
             flingBehavior = PagerDefaults.flingBehavior(
                 state = pager,
