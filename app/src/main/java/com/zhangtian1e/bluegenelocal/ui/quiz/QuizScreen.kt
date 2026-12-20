@@ -26,8 +26,6 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,10 +48,6 @@ import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import top.yukonga.miuix.kmp.window.WindowDialog
-
-/** 浅色模式下加深的错误配色（与"我的"页清空按钮一致），深色模式仍用主题 errorContainer。 */
-private val LightErrorContainer = Color(0xFFF2B8B5)
-private val LightOnErrorContainer = Color(0xFF701616)
 
 @Composable
 fun QuizScreen(vm: QuizViewModel, onExit: () -> Unit) {
@@ -293,16 +287,15 @@ private fun OptionCard(
     onClick: (() -> Unit)?,
 ) {
     val cs = MiuixTheme.colorScheme
-    val isDark = cs.background.luminance() < 0.5f
     val targetBg = when {
         judged && isCorrect -> cs.primaryContainer
-        judged && selected && !isCorrect -> if (isDark) cs.errorContainer else LightErrorContainer
+        judged && selected && !isCorrect -> cs.errorContainer
         selected -> cs.secondaryContainer
         else -> cs.surfaceContainer
     }
     val targetFg = when {
         judged && isCorrect -> cs.onPrimaryContainer
-        judged && selected && !isCorrect -> if (isDark) cs.onErrorContainer else LightOnErrorContainer
+        judged && selected && !isCorrect -> cs.onErrorContainer
         else -> cs.onSurfaceContainer
     }
     // KernelSU 的交互反馈节奏：280ms、先快后慢，答案颜色不再生硬跳变。
@@ -378,7 +371,6 @@ private fun AnswerSheetGrid(
     onJump: (Int) -> Unit,
 ) {
     val cs = MiuixTheme.colorScheme
-    val isDark = cs.background.luminance() < 0.5f
     Row(
         Modifier.fillMaxWidth().padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -398,14 +390,14 @@ private fun AnswerSheetGrid(
             val bg = when {
                 index == current -> cs.primary
                 status == 2 -> cs.primaryContainer
-                status == 3 -> if (isDark) cs.errorContainer else LightErrorContainer
+                status == 3 -> cs.errorContainer
                 status == 1 -> cs.secondaryContainer
                 else -> cs.surfaceContainerHigh
             }
             val fg = when {
                 index == current -> cs.onPrimary
                 status == 2 -> cs.onPrimaryContainer
-                status == 3 -> if (isDark) cs.onErrorContainer else LightOnErrorContainer
+                status == 3 -> cs.onErrorContainer
                 else -> cs.onSurfaceContainer
             }
             Card(

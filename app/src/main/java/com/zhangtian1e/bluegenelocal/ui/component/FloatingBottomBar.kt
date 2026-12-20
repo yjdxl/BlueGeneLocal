@@ -70,7 +70,6 @@ import com.zhangtian1e.bluegenelocal.ui.liquid.rememberCombinedBackdrop
 import com.zhangtian1e.bluegenelocal.ui.liquid.vibrancy
 import com.zhangtian1e.bluegenelocal.ui.component.animation.DampedDragAnimation
 import com.zhangtian1e.bluegenelocal.ui.component.animation.InteractiveHighlight
-import androidx.compose.ui.graphics.luminance
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
@@ -189,13 +188,12 @@ fun FloatingBottomBar(
     isBlurEnabled: Boolean = true,
     content: @Composable RowScope.((Int) -> Unit) -> Unit
 ) {
-    val isInDark = MiuixTheme.colorScheme.background.luminance() < 0.5f
     val pillShape = remember { CircleShape }
     val accentColor = MiuixTheme.colorScheme.primary
     val tabContentColor = MiuixTheme.colorScheme.onSurface
     val surfaceContainer = MiuixTheme.colorScheme.surfaceContainer
     val containerColor = if (isBlurEnabled) {
-        surfaceContainer.copy(alpha = if (isInDark) 0.75f else 0.70f)
+        surfaceContainer.copy(alpha = 0.75f)
     } else {
         surfaceContainer
     }
@@ -330,7 +328,7 @@ fun FloatingBottomBar(
                     shadow = Shadow(
                         radius = 10.dp,
                         color = Color.Black,
-                        alpha = if (isInDark) 0.2f else 0.1f,
+                        alpha = 0.2f,
                     ),
                 )
                 .then(
@@ -443,7 +441,7 @@ fun FloatingBottomBar(
                             onDrawSurface = {
                                 val progress = dampedDragAnimation.pressProgress
                                 drawRect(
-                                    color = if (!isInDark) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f),
+                                    color = Color.White.copy(alpha = 0.1f),
                                     alpha = 1f - progress,
                                 )
                                 drawRect(Color.Black.copy(alpha = 0.03f * progress))

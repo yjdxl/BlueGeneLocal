@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.zhangtian1e.bluegenelocal.data.local.SettingsStore
 import com.zhangtian1e.bluegenelocal.data.repo.BankRepository
 import com.zhangtian1e.bluegenelocal.ui.banks.BankListScreen
 import com.zhangtian1e.bluegenelocal.ui.component.FloatingBottomBar
@@ -58,7 +57,6 @@ import top.yukonga.miuix.kmp.utils.springAnimateToPage
 @Composable
 fun HomeScreen(
     repo: BankRepository,
-    settings: SettingsStore,
     onOpenBank: (String) -> Unit,
     onQuiz: (String) -> Unit,
 ) {
@@ -112,7 +110,7 @@ fun HomeScreen(
                 0 -> BankListScreen(repo, onOpenBank)
                 1 -> WrongScreen(repo, onQuiz)
                 2 -> FavScreen(repo, onQuiz)
-                3 -> MineScreen(repo, settings)
+                3 -> MineScreen(repo)
             }
         }
 

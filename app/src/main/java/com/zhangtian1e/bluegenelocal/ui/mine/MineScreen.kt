@@ -10,13 +10,9 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.zhangtian1e.bluegenelocal.BuildConfig
-import com.zhangtian1e.bluegenelocal.data.local.SettingsStore
 import com.zhangtian1e.bluegenelocal.data.repo.BankRepository
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Button
@@ -37,11 +33,9 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
-fun MineScreen(repo: BankRepository, settings: SettingsStore) {
+fun MineScreen(repo: BankRepository) {
     val context = LocalContext.current
-    val isDark = MiuixTheme.colorScheme.background.luminance() < 0.5f
     val banks by repo.banks.collectAsStateWithLifecycle(initialValue = emptyList())
-    val themeMode by settings.themeMode.collectAsStateWithLifecycle(initialValue = "system")
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var answered by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
@@ -112,22 +106,6 @@ fun MineScreen(repo: BankRepository, settings: SettingsStore) {
                 }
             }
 
-            item { HorizontalDivider(); SmallTitle(text = "主题") }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("system" to "跟随系统", "light" to "浅色", "dark" to "深色").forEach { (mode, label) ->
-                        val selected = themeMode == mode
-                        Button(
-                            onClick = { scope.launch { settings.setThemeMode(mode) } },
-                            colors = if (selected) ButtonDefaults.buttonColors(
-                                color = MiuixTheme.colorScheme.primary,
-                                contentColor = MiuixTheme.colorScheme.onPrimary,
-                            ) else ButtonDefaults.buttonColors(),
-                        ) { Text(label) }
-                    }
-                }
-            }
-
             item { HorizontalDivider(); SmallTitle(text = "数据管理") }
             item {
                 Button(onClick = { backupLauncher.launch("BlueGeneLocal_备份.json") }, Modifier.fillMaxWidth()) {
@@ -150,28 +128,11 @@ fun MineScreen(repo: BankRepository, settings: SettingsStore) {
                 Button(
                     onClick = { showClear = true },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = if (isDark) {
-                        ButtonDefaults.buttonColors(
-                            color = MiuixTheme.colorScheme.errorContainer,
-                            contentColor = MiuixTheme.colorScheme.onErrorContainer,
-                        )
-                    } else {
-                        // 浅色模式下默认 errorContainer 偏浅，加深为更醒目的粉红底 + 深红字
-                        ButtonDefaults.buttonColors(
-                            color = Color(0xFFF2B8B5),
-                            contentColor = Color(0xFF701616),
-                        )
-                    },
+                    colors = ButtonDefaults.buttonColors(
+                        color = MiuixTheme.colorScheme.errorContainer,
+                        contentColor = MiuixTheme.colorScheme.onErrorContainer,
+                    ),
                 ) { Text("清空全部刷题记录（保留题库/收藏/斩题）") }
-            }
-
-            item { HorizontalDivider(); SmallTitle(text = "关于") }
-            item {
-                Text(
-                    "BlueGeneLocal ${BuildConfig.VERSION_NAME}\n开源免费的本地刷题应用 · 完全离线 · 支持自定义题库 ZIP 导入\n支持纯文字单选题与多选题 · Miuix 界面",
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                )
             }
         }
     }

@@ -7,67 +7,6 @@ import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.theme.darkColorScheme
-import top.yukonga.miuix.kmp.theme.lightColorScheme
-
-/**
- * 高对比度浅色主题：正文与主要文字组合以 WCAG AA 为基线，
- * 蓝色主按钮使用白字，浅色答案容器使用深色文字。
- */
-private fun highContrastLightColors() = lightColorScheme(
-    primary = Color(0xFF0066CC),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryVariant = Color(0xFF0057B8),
-    onPrimaryVariant = Color(0xFFFFFFFF),
-    error = Color(0xFFB91C1C),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFDECEC),
-    onErrorContainer = Color(0xFF7F1D1D),
-    disabledPrimary = Color(0xFFCBD5E1),
-    disabledOnPrimary = Color(0xFF334155),
-    disabledPrimaryButton = Color(0xFFCBD5E1),
-    disabledOnPrimaryButton = Color(0xFF334155),
-    disabledPrimarySlider = Color(0xFF94A3B8),
-    primaryContainer = Color(0xFFDCEBFF),
-    onPrimaryContainer = Color(0xFF003B70),
-    secondary = Color(0xFF4B5563),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryVariant = Color(0xFFE5E7EB),
-    onSecondaryVariant = Color(0xFF1F2937),
-    disabledSecondary = Color(0xFFE5E7EB),
-    disabledOnSecondary = Color(0xFF4B5563),
-    disabledSecondaryVariant = Color(0xFFE5E7EB),
-    disabledOnSecondaryVariant = Color(0xFF4B5563),
-    secondaryContainer = Color(0xFFD7E3F4),
-    onSecondaryContainer = Color(0xFF1F2937),
-    secondaryContainerVariant = Color(0xFFE5E7EB),
-    onSecondaryContainerVariant = Color(0xFF374151),
-    tertiaryContainer = Color(0xFFDCEBFF),
-    onTertiaryContainer = Color(0xFF003B70),
-    tertiaryContainerVariant = Color(0xFFEAF2FF),
-    background = Color(0xFFFFFFFF),
-    onBackground = Color(0xFF111827),
-    onBackgroundVariant = Color(0xFF4B5563),
-    surface = Color(0xFFF3F4F6),
-    onSurface = Color(0xFF111827),
-    surfaceVariant = Color(0xFFFFFFFF),
-    onSurfaceSecondary = Color(0xFF374151),
-    onSurfaceVariantSummary = Color(0xFF4B5563),
-    onSurfaceVariantActions = Color(0xFF4B5563),
-    disabledOnSurface = Color(0xFF4B5563),
-    surfaceContainer = Color(0xFFFFFFFF),
-    onSurfaceContainer = Color(0xFF111827),
-    onSurfaceContainerVariant = Color(0xFF4B5563),
-    surfaceContainerHigh = Color(0xFFE5E7EB),
-    onSurfaceContainerHigh = Color(0xFF374151),
-    surfaceContainerHighest = Color(0xFFD1D5DB),
-    onSurfaceContainerHighest = Color(0xFF111827),
-    outline = Color(0xFF6B7280),
-    dividerLine = Color(0xFF7C8798),
-    windowDimming = Color(0x73000000),
-    sliderKeyPoint = Color(0xFF737F90),
-    sliderKeyPointForeground = Color(0xFF005FCC),
-    sliderBackground = Color(0x33000000),
-)
 
 /**
  * 高对比度深色主题：主按钮采用亮蓝底深色字，
@@ -130,22 +69,13 @@ private fun highContrastDarkColors() = darkColorScheme(
 )
 
 /**
- * 应用主题：Miuix（HyperOS 风格），显式使用固定高对比度色板。
- * themeMode: system / light / dark，由设置页持久化。
+ * 应用唯一主题：固定使用高对比度深色色板，不读取系统或用户主题偏好。
  */
 @Composable
-fun BlueGeneLocalTheme(
-    themeMode: String = "system",
-    content: @Composable () -> Unit,
-) {
-    val controller = remember(themeMode) {
+fun BlueGeneLocalTheme(content: @Composable () -> Unit) {
+    val controller = remember {
         ThemeController(
-            colorSchemeMode = when (themeMode) {
-                "light" -> ColorSchemeMode.Light
-                "dark" -> ColorSchemeMode.Dark
-                else -> ColorSchemeMode.System
-            },
-            lightColors = highContrastLightColors(),
+            colorSchemeMode = ColorSchemeMode.Dark,
             darkColors = highContrastDarkColors(),
         )
     }

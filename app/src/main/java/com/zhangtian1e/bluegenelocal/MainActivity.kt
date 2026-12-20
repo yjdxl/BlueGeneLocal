@@ -1,21 +1,20 @@
 package com.zhangtian1e.bluegenelocal
 
 import android.app.Application
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zhangtian1e.bluegenelocal.data.local.AppDatabase
-import com.zhangtian1e.bluegenelocal.data.local.SettingsStore
 import com.zhangtian1e.bluegenelocal.data.repo.BankRepository
 import com.zhangtian1e.bluegenelocal.data.sample.SampleImporter
 import com.zhangtian1e.bluegenelocal.ui.banks.BankDetailScreen
@@ -54,17 +53,18 @@ sealed interface AppRoute : NavKey {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         setContent {
             val repo = remember { BankRepository(applicationContext) }
-            val settings = remember { SettingsStore(applicationContext) }
-            val themeMode by settings.themeMode.collectAsStateWithLifecycle(initialValue = "system")
 
             LaunchedEffect(Unit) {
                 SampleImporter.ensure(AppDatabase.get(applicationContext))
             }
 
-            BlueGeneLocalTheme(themeMode = themeMode) {
+            BlueGeneLocalTheme {
                 val backStack = rememberNavBackStack<AppRoute>(AppRoute.Home)
                 val swipeDismiss = if (LocalLayoutDirection.current == LayoutDirection.Rtl) {
                     NavSwipeDirection.RightToLeft
@@ -85,7 +85,6 @@ class MainActivity : ComponentActivity() {
                     entry<AppRoute.Home>(swipeDismiss = swipeDismiss) {
                         HomeScreen(
                             repo = repo,
-                            settings = settings,
                             onOpenBank = { push(AppRoute.Bank(it)) },
                             onQuiz = { push(parseQuizRoute(it)) },
                         )

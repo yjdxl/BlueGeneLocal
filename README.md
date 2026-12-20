@@ -20,11 +20,11 @@
   - 模拟考试：选择题量、顺序/随机抽题、可选限时，交卷统一出分
   - 背题：直接显示答案与解析
 - **自定义题库 ZIP 导入**：一个 ZIP 一个题库，重复导入可覆盖更新
-- **错题本**：答错自动收录，重练**连续答对 2 次**自动移出
+- **错题本**：答错自动收录，重练**答对 1 次**即自动移出；之后再次答错会重新收录
 - **收藏**与**斩题**：重点题收藏；已掌握的题斩掉后不再出现，可恢复
 - **进度记忆**：顺序练习记住上次位置，随时继续
 - **答题卡**：格子总览当前/已答/答对/答错/未答，点击跳题
-- **我的**：题库进度百分比、浅色/深色/跟随系统主题、答题数据**备份与恢复（JSON）**、清空记录、题库管理、一键分享《题库 ZIP 制作规范》
+- **我的**：题库进度百分比、答题数据**备份与恢复（JSON）**、清空记录、题库管理、一键分享《题库 ZIP 制作规范》
 
 ## 自定义题库
 
@@ -36,7 +36,7 @@
 
 ## 界面说明
 
-- 全界面 Miuix 组件，支持浅色/深色/跟随系统
+- 全界面 Miuix 组件，固定使用高对比度**深色主题**（不跟随系统，也不可切换）
 - 底部 4 Tab（题库/错题本/收藏/我的）为**液态玻璃导航**：背景采样 + 边缘折射，选中项是液态透镜，**按住可拖动切换**，带速度形变与回弹（移植自 KernelSU 管理器的 `FloatingBottomBar`）
 - Android 13+ 启用完整玻璃渲染，低版本自动回退为平面导航样式
 
@@ -59,7 +59,7 @@ $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 
 ## 技术栈
 
-Kotlin 2.5 · Jetpack Compose · [Miuix](https://github.com/compose-miuix-ui/miuix) 0.9.5 · Navigation Compose · Room · DataStore · kotlinx.serialization
+Kotlin 2.5 · Jetpack Compose · [Miuix](https://github.com/compose-miuix-ui/miuix) 0.9.5 · Navigation Compose · Room · kotlinx.serialization
 构建：AGP 9（built-in Kotlin）· KSP · Gradle
 
 ## 开源许可
