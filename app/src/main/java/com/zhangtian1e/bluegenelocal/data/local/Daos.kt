@@ -65,10 +65,10 @@ interface RecordDao {
 
 @Dao
 interface WrongDao {
-    @Query("SELECT * FROM wrong_questions WHERE resolved = 0 ORDER BY lastTs DESC")
+    @Query("SELECT * FROM wrong_questions WHERE resolved = 0 AND correctStreak < 1 ORDER BY lastTs DESC")
     fun observeActive(): Flow<List<WrongEntity>>
 
-    @Query("SELECT * FROM wrong_questions WHERE resolved = 0 ORDER BY lastTs DESC")
+    @Query("SELECT * FROM wrong_questions WHERE resolved = 0 AND correctStreak < 1 ORDER BY lastTs DESC")
     suspend fun active(): List<WrongEntity>
 
     @Query("SELECT * FROM wrong_questions WHERE bankKey = :bankKey AND qid = :qid")

@@ -32,7 +32,7 @@ fun WrongScreen(repo: BankRepository, onQuiz: (String) -> Unit) {
     }
 
     Scaffold(
-        topBar = { SmallTopAppBar(title = "错题本", subtitle = "答错自动收录 · 连对 2 次移出") },
+        topBar = { SmallTopAppBar(title = "错题本", subtitle = "答错自动收录 · 答对 1 次移出") },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             if (wrongs.isEmpty()) {
@@ -73,7 +73,7 @@ fun WrongScreen(repo: BankRepository, onQuiz: (String) -> Unit) {
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    "错 ${w.wrongCount} 次 · 连对 ${w.correctStreak}/2",
+                                    "错 ${w.wrongCount} 次 · 答对 1 次移出",
                                     style = MiuixTheme.textStyles.footnote1,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                 )

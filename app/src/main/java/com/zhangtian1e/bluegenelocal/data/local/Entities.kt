@@ -47,7 +47,7 @@ data class WrongEntity(
     val qid: String,
     val wrongCount: Int,
     val correctStreak: Int,
-    /** true 表示已移出错题本（连对 2 次） */
+    /** true 表示已移出错题本（答对 1 次） */
     val resolved: Boolean,
     val lastTs: Long,
 )

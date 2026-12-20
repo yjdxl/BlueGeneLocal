@@ -157,9 +157,8 @@ class BankRepository(private val context: Context) {
                 correctStreak = 0, resolved = false, lastTs = now,
             ))
         } else if (old != null && !old.resolved) {
-            val streak = old.correctStreak + 1
             db.wrongDao().upsert(old.copy(
-                correctStreak = streak, resolved = streak >= 2, lastTs = now,
+                correctStreak = old.correctStreak + 1, resolved = true, lastTs = now,
             ))
         }
     }
