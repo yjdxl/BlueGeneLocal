@@ -159,7 +159,7 @@ fun MineScreen(repo: BankRepository, settings: SettingsStore) {
                         // 浅色模式下默认 errorContainer 偏浅，加深为更醒目的粉红底 + 深红字
                         ButtonDefaults.buttonColors(
                             color = Color(0xFFF2B8B5),
-                            contentColor = Color(0xFF8C1D18),
+                            contentColor = Color(0xFF701616),
                         )
                     },
                 ) { Text("清空全部刷题记录（保留题库/收藏/斩题）") }

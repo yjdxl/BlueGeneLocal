@@ -194,7 +194,11 @@ fun FloatingBottomBar(
     val accentColor = MiuixTheme.colorScheme.primary
     val tabContentColor = MiuixTheme.colorScheme.onSurface
     val surfaceContainer = MiuixTheme.colorScheme.surfaceContainer
-    val containerColor = if (isBlurEnabled) surfaceContainer.copy(0.4f) else surfaceContainer
+    val containerColor = if (isBlurEnabled) {
+        surfaceContainer.copy(alpha = if (isInDark) 0.75f else 0.70f)
+    } else {
+        surfaceContainer
+    }
 
     val tabsBackdrop = rememberLayerBackdrop()
     val density = LocalDensity.current

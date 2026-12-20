@@ -53,7 +53,7 @@ import top.yukonga.miuix.kmp.window.WindowDialog
 
 /** 浅色模式下加深的错误配色（与"我的"页清空按钮一致），深色模式仍用主题 errorContainer。 */
 private val LightErrorContainer = Color(0xFFF2B8B5)
-private val LightOnErrorContainer = Color(0xFF8C1D18)
+private val LightOnErrorContainer = Color(0xFF701616)
 
 @Composable
 fun QuizScreen(vm: QuizViewModel, onExit: () -> Unit) {

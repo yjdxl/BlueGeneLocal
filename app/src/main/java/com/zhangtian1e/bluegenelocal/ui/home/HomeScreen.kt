@@ -81,9 +81,10 @@ fun HomeScreen(
         scope.launch { pager.springAnimateToPage(index) }
     }
 
-    // 手势滑动与底部导航共用选中状态；连续点击时由 Pager 的动画互斥机制接管。
-    LaunchedEffect(pager.currentPage) {
-        if (tab != pager.currentPage) tab = pager.currentPage
+    // 点击跨多个 Tab 时，currentPage 会依次经过中间页；若同步给底部导航，
+    // 玻璃球会被反复改目标并出现抽搐。只在 Pager 稳定后回写手势滑动结果。
+    LaunchedEffect(pager.settledPage) {
+        if (tab != pager.settledPage) tab = pager.settledPage
     }
 
     // KernelSU：不在首个主 Tab 时，系统返回先带动画回到首页，而不是直接退出应用。
