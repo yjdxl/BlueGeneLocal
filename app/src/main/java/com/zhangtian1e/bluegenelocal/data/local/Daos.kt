@@ -26,6 +26,9 @@ interface BankDao {
 
 @Dao
 interface QuestionDao {
+    @Query("SELECT * FROM questions")
+    suspend fun all(): List<QuestionEntity>
+
     @Query("SELECT * FROM questions WHERE bankKey = :key ORDER BY seq ASC")
     suspend fun byBank(key: String): List<QuestionEntity>
 
@@ -34,6 +37,9 @@ interface QuestionDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(list: List<QuestionEntity>)
+
+    @Update
+    suspend fun updateAll(list: List<QuestionEntity>)
 
     @Query("DELETE FROM questions WHERE bankKey = :key")
     suspend fun deleteByBank(key: String)
@@ -46,6 +52,9 @@ interface QuestionDao {
 interface RecordDao {
     @Insert
     suspend fun insert(record: AnswerRecordEntity)
+
+    @Update
+    suspend fun updateAll(list: List<AnswerRecordEntity>)
 
     @Query("SELECT * FROM answer_records")
     suspend fun all(): List<AnswerRecordEntity>

@@ -2,6 +2,7 @@ package com.zhangtian1e.bluegenelocal.data.repo
 
 import android.content.Context
 import android.net.Uri
+import androidx.room.withTransaction
 import com.zhangtian1e.bluegenelocal.data.local.*
 import com.zhangtian1e.bluegenelocal.data.model.*
 import kotlinx.coroutines.Dispatchers
@@ -12,10 +13,15 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.zip.ZipInputStream
+import kotlin.random.Random
 
 @Serializable
-data class BackupRecord(val bankKey: String, val qid: String, val mode: String,
-                        val isCorrect: Boolean, val userAnswerJson: String, val ts: Long)
+data class BackupRecord(
+    val bankKey: String, val qid: String, val mode: String,
+    val isCorrect: Boolean, val userAnswerJson: String, val ts: Long,
+    /** 导出时所选的选项文本；恢复备份时按文本重新定位当前（可能已乱序）的选项。旧版备份无此字段。 */
+    val selectedTexts: List<String> = emptyList(),
+)
 @Serializable
 data class BackupWrong(val bankKey: String, val qid: String, val wrongCount: Int,
                        val correctStreak: Int, val resolved: Boolean, val lastTs: Long)
@@ -165,6 +171,78 @@ class BankRepository(private val context: Context) {
 
     suspend fun saveLastIndex(bankKey: String, index: Int) = db.bankDao().updateLastIndex(bankKey, index)
 
+    // ---------- 冷启动全局选项乱序 ----------
+
+    /**
+     * 把全部题库中所有题目的选项随机重排一次，并同步重映射正确答案与历史作答记录，
+     * 使“靠选项位置记答案”失效，同时保证判分、练习恢复、错题本等仍指向原来的选项内容。
+     * 每个选项数 ≥ 2 的题目都会得到与当前排列不同的新顺序（单选项题目保持不变）。
+     *
+     * @return 实际被重排的题目数量
+     */
+    suspend fun shuffleAllOptions(random: Random = Random.Default): Int = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            val questions = db.questionDao().all()
+            if (questions.isEmpty()) return@withTransaction 0
+
+            val recordsByQuestion = db.recordDao().all().groupBy { it.bankKey to it.qid }
+            val changedQuestions = ArrayList<QuestionEntity>()
+            val changedRecords = ArrayList<AnswerRecordEntity>()
+
+            for (q in questions) {
+                val oldOptions = decodeStringList(q.optionsJson) ?: continue
+                if (oldOptions.size < 2) continue
+                val oldAnswer = decodeStringList(q.answerJson).orEmpty()
+
+                // 随机洗牌，并保证新顺序与当前顺序不同，让每次冷启动都真正“乱序”。
+                val identity = oldOptions.indices.toList()
+                var perm: List<Int>
+                do {
+                    perm = identity.shuffled(random)
+                } while (perm == identity)
+
+                val newPosOfOld = IntArray(oldOptions.size)
+                perm.forEachIndexed { newPos, oldPos -> newPosOfOld[oldPos] = newPos }
+
+                changedQuestions += q.copy(
+                    optionsJson = json.encodeToString(perm.map { oldOptions[it] }),
+                    answerJson = json.encodeToString(remapLetters(oldAnswer, newPosOfOld)),
+                )
+
+                // 历史作答记录里的字母同样属于旧顺序，需要一起重映射，否则“你的答案”和练习恢复会错位。
+                recordsByQuestion[q.bankKey to q.qid]?.forEach { record ->
+                    val oldSelected = decodeStringList(record.userAnswerJson) ?: return@forEach
+                    val newSelected = remapLetters(oldSelected, newPosOfOld)
+                    if (newSelected != oldSelected) {
+                        changedRecords += record.copy(userAnswerJson = json.encodeToString(newSelected))
+                    }
+                }
+            }
+
+            if (changedQuestions.isNotEmpty()) db.questionDao().updateAll(changedQuestions)
+            if (changedRecords.isNotEmpty()) db.recordDao().updateAll(changedRecords)
+            changedQuestions.size
+        }
+    }
+
+    private fun decodeStringList(raw: String): List<String>? =
+        runCatching { json.decodeFromString<List<String>>(raw) }.getOrNull()
+
+    private fun letterIndex(raw: String): Int {
+        val normalized = raw.trim().uppercase()
+        return if (normalized.length == 1) normalized[0] - 'A' else -1
+    }
+
+    /**
+     * 按“旧选项下标 → 新选项下标”的映射重写字母；超出选项范围的异常字母原样保留。
+     * 结果去重并排序，便于展示“正确答案：A、C”。
+     */
+    private fun remapLetters(letters: List<String>, newPosOfOld: IntArray): List<String> =
+        letters.map { raw ->
+            val oldIndex = letterIndex(raw)
+            if (oldIndex in newPosOfOld.indices) ('A' + newPosOfOld[oldIndex]).toString() else raw
+        }.distinct().sorted()
+
     /** 每题只取同一练习类型下最新一条记录，避免历史作答覆盖后来的答案。 */
     suspend fun latestAnswers(bankKey: String, mode: String): Map<String, SavedAnswer> =
         withContext(Dispatchers.IO) {
@@ -219,8 +297,24 @@ class BankRepository(private val context: Context) {
 
     suspend fun exportBackup(uri: Uri): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
+            val questionMap = db.questionDao().all().associateBy { it.bankKey to it.qid }
             val data = BackupData(
-                records = db.recordDao().all().map { BackupRecord(it.bankKey, it.qid, it.mode, it.isCorrect, it.userAnswerJson, it.ts) },
+                records = db.recordDao().all().map { record ->
+                    val options = questionMap[record.bankKey to record.qid]
+                        ?.let { decodeStringList(it.optionsJson) }.orEmpty()
+                    val letters = decodeStringList(record.userAnswerJson).orEmpty()
+                    val texts = letters.map { raw ->
+                        val index = letterIndex(raw)
+                        if (index in options.indices) options[index] else null
+                    }
+                    val selectedTexts = if (letters.isNotEmpty() && texts.all { it != null }) {
+                        texts.filterNotNull()
+                    } else emptyList()
+                    BackupRecord(
+                        record.bankKey, record.qid, record.mode, record.isCorrect,
+                        record.userAnswerJson, record.ts, selectedTexts,
+                    )
+                },
                 wrongs = db.wrongDao().all().map { BackupWrong(it.bankKey, it.qid, it.wrongCount, it.correctStreak, it.resolved, it.lastTs) },
                 favorites = db.favDao().all().map { BackupMark(it.bankKey, it.qid, it.ts) },
                 slashed = db.slashDao().all().map { BackupMark(it.bankKey, it.qid, it.ts) },
@@ -233,15 +327,35 @@ class BankRepository(private val context: Context) {
         }
     }
 
+    /**
+     * 备份里的作答记录按“导出时所选的选项文本”重新定位到当前（可能已乱序）的选项位置；
+     * 旧版备份没有该字段或文本匹配不到（题库已更新）时，退回使用备份中的原始字母。
+     */
+    private fun relocateUserAnswer(record: BackupRecord, question: QuestionEntity?): String {
+        if (record.selectedTexts.isEmpty() || question == null) return record.userAnswerJson
+        val options = decodeStringList(question.optionsJson) ?: return record.userAnswerJson
+        val used = BooleanArray(options.size)
+        val letters = ArrayList<String>()
+        for (text in record.selectedTexts) {
+            val index = options.indices.firstOrNull { !used[it] && options[it] == text }
+                ?: return record.userAnswerJson
+            used[index] = true
+            letters += ('A' + index).toString()
+        }
+        return json.encodeToString(letters.sorted())
+    }
+
     suspend fun importBackup(uri: Uri): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
                 ?: throw IllegalStateException("无法读取文件")
             val data = json.decodeFromString<BackupData>(text)
+            val questionMap = db.questionDao().all().associateBy { it.bankKey to it.qid }
             db.recordDao().clear()
             data.records.forEach {
+                val userAnswerJson = relocateUserAnswer(it, questionMap[it.bankKey to it.qid])
                 db.recordDao().insert(AnswerRecordEntity(bankKey = it.bankKey, qid = it.qid, mode = it.mode,
-                    isCorrect = it.isCorrect, userAnswerJson = it.userAnswerJson, ts = it.ts))
+                    isCorrect = it.isCorrect, userAnswerJson = userAnswerJson, ts = it.ts))
             }
             db.wrongDao().clear()
             data.wrongs.forEach {
