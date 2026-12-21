@@ -59,6 +59,8 @@
 
 题库 ZIP 只需两个文件（根目录）：`manifest.json`（题库信息）+ `questions.json`（题目数组）。
 
+> 注意：App 每次冷启动会全局随机乱序所有选项，**解析中禁止用 A/B/C/D/E 等选项字母或位置指代选项**，请直接写知识点或选项的文字内容。
+
 - **现成题库**：前往 [BlueGeneLocal-QuestionBanks](https://github.com/yjdxl/BlueGeneLocal-QuestionBanks) 的 Releases 下载，例如《中国近现代史纲要·复习指南》
 - **完整制作规范**：见 [docs/题库ZIP规范.md](docs/题库ZIP规范.md)，或 Release 附件《题库 ZIP 制作规范》（App 内"我的 → 分享题库 ZIP 制作规范"也可直接分享给他人）
 - **示例生成脚本**：[docs/make_sample_zip.py](docs/make_sample_zip.py)（生成 2 单选 + 2 多选的示例 ZIP，可导入体验或解压仿写）
