@@ -14,7 +14,17 @@
 </p>
 
 开源免费的**本地刷题** Android 应用。**完全离线**，支持导入自定义题库 ZIP，可刷任意科目（考研政治、医学、英语、期末复习……）。
-刷题交互借鉴蓝基因，界面采用 **Miuix（HyperOS 风格）**，底部为 **KernelSU 同款液态玻璃导航栏**。
+刷题交互借鉴蓝基因，界面采用 **Miuix（HyperOS 风格）**，底部为 **KernelSU 同款液态玻璃导航栏**。同时提供功能一致的 [**网页版 PWA**](https://yjdxl.github.io/BlueGeneLocal/)，iOS、鸿蒙与桌面浏览器打开即用。
+
+## 网页版（在线体验）
+
+无需安装，手机或电脑浏览器直接打开：**[https://yjdxl.github.io/BlueGeneLocal/](https://yjdxl.github.io/BlueGeneLocal/)**
+
+- 尽可能一比一还原 Android 端界面与交互：四 Tab 液态玻璃导航、题库/详情、顺序与随机练习、背题、模拟考试（含限时）、答题卡、收藏、斩题、错题本、我的
+- 支持导入题库 ZIP（重复题库可跳过/覆盖）与 Android 兼容的 JSON 备份/恢复
+- 所有题库与刷题记录只保存在浏览器本地 IndexedDB，不上传服务器
+- 首次加载完成后支持**断网使用**；iPhone 可在 Safari 分享菜单选择「添加到主屏幕」，鸿蒙浏览器可在菜单选择「添加到桌面」
+- 网页版源码与本地开发说明见 [`web/README.md`](web/README.md)
 
 ## 界面预览
 
@@ -89,6 +99,14 @@ $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 - 当前 Release **关闭 R8**（混淆曾引起运行时闪退，待补齐 keep 规则）
 - minSdk 31 · targetSdk 37 · compileSdk 37.2
 
+网页版（`web/`）基于 Vite + Vue 3 + TypeScript，构建与测试见 [`web/README.md`](web/README.md)：
+
+```powershell
+cd web
+npm install --legacy-peer-deps
+npm run build     # 输出 web/dist，同时生成离线 sw.js
+```
+
 ## 项目结构
 
 ```text
@@ -100,6 +118,7 @@ BlueGeneLocal/
 │   └── MainActivity.kt
 ├── app/src/main/res/   # 白色双螺旋自适应图标等资源
 ├── docs/               # 题库 ZIP 规范、示例生成脚本与 README 图片
+├── web/                # 网页版静态 PWA（Vite + Vue 3 + TypeScript）
 └── tools/              # 辅助脚本
 ```
 
