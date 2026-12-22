@@ -466,130 +466,69 @@ h3 {
 }
 
 .glass-nav-wrap {
-  width: 264px;
+  width: 320px;
   max-width: 100%;
   pointer-events: auto;
 }
 
-.glass-nav {
-  position: relative;
+.glass-nav-wrap .bgl-glass-tab-bar {
+  --bar-color: #f8fafc;
+  --bar-active: var(--primary);
+  --bar-highlight: rgb(155 207 255 / 18%);
+  --bar-fallback: 25 27 36;
+  width: 100%;
+  font-family: var(--font);
+  color-scheme: dark;
+}
+
+.glass-nav-wrap .bgl-glass-tab-bar[data-glass-tone='dark'] {
+  --bar-color: #f8fafc;
+  --bar-active: var(--primary);
+  --bar-highlight: rgb(155 207 255 / 18%);
+  --bar-fallback: 25 27 36;
+}
+
+.glass-nav-wrap .bgl-glass-tab-bar .bar-label {
+  font-family: var(--font);
+  letter-spacing: 0.01em;
+}
+
+/* 降低透明度 / 增强对比度：静态不透明导航，不启动 WebGL 采样 */
+.solid-glass-nav {
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  width: 100%;
   height: 64px;
   padding: 4px;
-  overflow: hidden;
-  border-radius: 32px;
-  background: rgba(31, 35, 43, 0.72);
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #151a22;
   box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.35),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+    0 12px 32px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1.5px #dce8f8;
+  color: #ffffff;
+  font-family: var(--font);
 }
 
-.glass-nav::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.08),
-    rgba(255, 255, 255, 0) 42%,
-    rgba(255, 255, 255, 0.02)
-  );
-  pointer-events: none;
-}
-
-.glass-lens {
-  position: absolute;
-  top: 4px;
-  left: 0;
-  z-index: 0;
-  height: 56px;
-  overflow: hidden;
-  border-radius: 28px;
-  background: linear-gradient(
-    180deg,
-    rgba(155, 207, 255, 0.16),
-    rgba(155, 207, 255, 0.05) 55%,
-    rgba(155, 207, 255, 0.1)
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
-    0 0 14px rgba(77, 163, 255, 0.1);
-  -webkit-backdrop-filter: blur(10px) saturate(1.6) brightness(1.18);
-  backdrop-filter: blur(10px) saturate(1.6) brightness(1.18);
-  pointer-events: none;
-  will-change: transform;
-}
-
-.glass-lens::before {
-  content: '';
-  position: absolute;
-  top: -22%;
-  right: 12%;
-  left: 12%;
-  height: 70%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 70%);
-}
-
-.glass-lens::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(170, 215, 255, 0.1);
-  border-radius: inherit;
-  box-shadow: inset 0 0 12px rgba(155, 207, 255, 0.06);
-}
-
-.glass-tab {
-  position: relative;
-  z-index: 3;
+.solid-glass-tab {
   display: flex;
   flex: 1;
-  align-items: center;
-  justify-content: center;
-  height: 56px;
-  border-radius: 28px;
-  color: var(--on-surface);
-  transition: color 0.2s ease;
-}
-
-.glass-tab-inner {
-  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
-  pointer-events: none;
-  transition: transform 0.28s cubic-bezier(0.2, 1.2, 0.3, 1);
-}
-
-.glass-tab-label {
+  height: 56px;
+  border-radius: 28px;
+  color: #ffffff;
   font-size: 11px;
-  line-height: 14px;
-  white-space: nowrap;
+  line-height: 16px;
+  font-weight: 600;
 }
 
-.glass-tab.active {
-  color: var(--primary);
-}
-
-.glass-tab.active .glass-tab-inner {
-  transform: scale(1.08);
-}
-
-.glass-nav.is-pressed .glass-tab.active .glass-tab-inner {
-  transform: scale(1.16);
+.solid-glass-tab.active {
+  color: var(--primary-container);
+  background: var(--secondary-container);
+  box-shadow: inset 0 0 0 1.5px var(--primary-container);
 }
 
 /* ---------- 题库列表 ---------- */

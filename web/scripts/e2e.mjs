@@ -220,7 +220,7 @@ if (existsSync(zipPath)) {
 }
 
 // ---- 错题本 & 收藏 Tab ----
-await page.locator('.glass-tab').nth(1).click()
+await page.locator('.bar-item').nth(1).click()
 await page.waitForTimeout(750)
 const wrongText = await page.locator('.tab-pane').nth(1).innerText()
 check(
@@ -230,7 +230,7 @@ check(
 )
 await page.screenshot({ path: 'screenshots/16-wrong-tab.png' })
 
-await page.locator('.glass-tab').nth(2).click()
+await page.locator('.bar-item').nth(2).click()
 await page.waitForTimeout(750)
 const favText = await page.locator('.tab-pane').nth(2).innerText()
 check(
@@ -240,7 +240,7 @@ check(
 )
 await page.screenshot({ path: 'screenshots/17-fav-tab.png' })
 
-await page.locator('.glass-tab').nth(3).click()
+await page.locator('.bar-item').nth(3).click()
 await page.waitForTimeout(750)
 await page.screenshot({ path: 'screenshots/18-mine-tab.png' })
 const mineText = await page.locator('.tab-pane').nth(3).innerText()
@@ -255,7 +255,7 @@ const backupPath = resolve('screenshots', 'backup.json')
 await download.saveAs(backupPath)
 
 // 回题库 Tab 后离线重载
-await page.locator('.glass-tab').nth(0).click()
+await page.locator('.bar-item').nth(0).click()
 await page.waitForTimeout(750)
 const bankCountBefore = await page.locator('.bank-card').count()
 await context.setOffline(true)

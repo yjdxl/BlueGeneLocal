@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import App from './App.vue'
+import '@thegw/liquidglass-vue/style.css'
 import './style.css'
 import { registerOfflineWorker } from './lib/pwa'
 import { initStore, requestPersistence, state } from './lib/store'
