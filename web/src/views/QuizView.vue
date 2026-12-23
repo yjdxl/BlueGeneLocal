@@ -465,7 +465,7 @@ onBeforeUnmount(() => {
   />
 
   <div v-else class="screen overlay-page quiz-screen">
-    <AppBar :title="title" :subtitle="subtitle" show-back @back="onExit">
+    <AppBar :title="title" :subtitle="subtitle" title-align="start" show-back @back="onExit">
       <template #actions>
         <template v-if="currentQuestion && hasAnyQuestion">
           <button

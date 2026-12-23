@@ -230,6 +230,7 @@ h3 {
 .app-bar-side {
   z-index: 1;
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   height: 100%;
   min-width: 40px;
@@ -272,6 +273,23 @@ h3 {
   line-height: 17px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.app-bar.title-start .app-bar-title {
+  position: static;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: none;
+  margin-left: 24px;
+  text-align: left;
+  transform: none;
+}
+
+@media (max-width: 350px) {
+  .app-bar.title-start .app-bar-title {
+    margin-left: 12px;
+  }
 }
 
 .app-bar-spinner {

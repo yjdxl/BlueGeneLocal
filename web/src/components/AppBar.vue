@@ -6,15 +6,16 @@ withDefaults(
     title: string
     subtitle?: string
     showBack?: boolean
+    titleAlign?: 'center' | 'start'
   }>(),
-  { subtitle: '', showBack: false },
+  { subtitle: '', showBack: false, titleAlign: 'center' },
 )
 
 defineEmits<{ (event: 'back'): void }>()
 </script>
 
 <template>
-  <header class="app-bar" :class="{ 'has-subtitle': Boolean(subtitle) }">
+  <header class="app-bar" :class="{ 'has-subtitle': Boolean(subtitle), 'title-start': titleAlign === 'start' }">
     <div class="app-bar-side">
       <button
         v-if="showBack"
